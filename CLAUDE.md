@@ -54,10 +54,15 @@ O switcher PT/EN/ES/FR aparece no header em **todas as páginas** (não só em `
 
 Os itens do nav (`CURRÍCULO / CV / PORTAFOLIO...`) são traduzidos via `/data/nav.json`.
 
-## Design System
-- Fundo: `#1C1C1C` (`bg-bg`)
-- Pink: `#FF006E` (`text-pink`, `bg-pink`)
-- Fontes: Barlow (`font-barlow`) e Barlow Condensed (`font-barlow-condensed`)
+## Design System (identidade HelenoAr, desde 26/11/2026)
+Fonte única das regras: `../claude/DIRETRIZ-HelenoAr.md` (Central HelenoAr > Marca HelenoAr). Ler antes de mexer no visual. Especificação e plano do rebranding em `docs/superpowers/`.
+
+- Cores (Tailwind, `app/globals.css`): `grafite` #1C1C1C (fundo), `offwhite` #F2F0EC, `papel` #ECEAE4, `cinza-claro` #CFCDC7, `cinza` #4A4946 e `marca` #BFC566 (limão, a única cor da família neste site). Nada de rosa, neon ou preto puro.
+- Letra: Archivo (`next/font`, eixo `wdth`). Classes: `titulo` (62%, 800, caixa-alta, 0,3 em), `rotulo` (62%, 800, 0,14 em), `corrido` (texto, 17 px, entrelinha 1,3, à esquerda), `nome` (600), `fio` (linha fina entre itens).
+- Linha-corpo: `components/marca/LinhaCorpo.tsx`. A linha sempre termina na bolinha; o rótulo fica embaixo dela. Nunca corta texto nem logo.
+- Fotos: o site usa só as tratadas em `public/tratadas/` (P&B e duotone limão a 50%, com grão). Foto nova numa obra: colocar em `public/portfolio/<slug>/` e rodar `cd scripts && python3 tratar-fotos.py` (precisa de numpy e Pillow). Nunca usar filtro CSS no lugar das rampas.
+- Início: o nome passa atrás da figura recortada (`public/tratadas/inicio-figura.webp`), sempre legível. Para trocar a foto, gerar a máscara com `scripts/recorte.swift` e conferir que nenhuma letra some.
+- Movimento: só opacidade entre telas; a linha entra devagar só na abertura; a mancha deriva devagar.
 
 ## Deploy
 ```bash
