@@ -1,7 +1,9 @@
 'use client'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useLanguageStore } from '@/lib/language-store'
 import Image from 'next/image'
+import { useLanguageStore } from '@/lib/language-store'
+import navData from '@/data/nav.json'
+import LinhaCorpo from '@/components/marca/LinhaCorpo'
 
 type Lang = 'pt' | 'en' | 'es' | 'fr'
 
@@ -70,278 +72,241 @@ interface Props {
   allCVs: Record<Lang, CVData>
 }
 
-const sectionVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
+// So opacidade ao trocar de idioma (sem deslizar).
+const fade = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.35 } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
 }
 
 export default function CVContent({ allCVs }: Props) {
   const { lang } = useLanguageStore()
-  const cv = allCVs[lang as Lang]
+  const l = lang as Lang
+  const cv = allCVs[l]
   const s = cv.sections
+  const [primeiro, ...outrosParagrafos] = s.about.bio.split('\n\n')
+  const [destaque, ...outrosNumeros] = s.about.stats
+  const rotulo = navData.cv[l]
+
+  const sobreMim = (
+    <>
+      <h1 className="titulo text-[34px] md:text-[44px]">{s.about.title}</h1>
+      <p className="corrido mt-6">
+        <span className="nome">{s.cover.name}</span> <span className="text-cinza-claro">· {s.cover.pronouns}</span>
+      </p>
+      <p className="corrido mt-3">{primeiro}</p>
+      {s.cover.awards && s.cover.awards.length > 0 && (
+        <ul className="mt-6">
+          {s.cover.awards.map((a, i) => (
+            <li key={i} className="fio corrido py-3">
+              {a}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
 
   return (
-    <div className="pt-24 pb-20 px-6 md:px-12 max-w-5xl mx-auto">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={lang}
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-        >
-          {/* COVER */}
-          <section className="mb-16 flex flex-col md:flex-row gap-8 items-start">
-            <div className="relative w-48 h-64 flex-shrink-0 overflow-hidden">
-              <Image
-                src="/cover-photo.jpg"
-                alt="Heleno Carneiro"
-                fill
-                sizes="192px"
-                className="object-cover grayscale"
-              />
+    <AnimatePresence mode="wait">
+      <motion.div key={lang} variants={fade} initial="hidden" animate="visible" exit="exit">
+        {/* ABERTURA: numero gigante, linha vinda do topo ate a bolinha, coluna "sobre mim" */}
+        <section className="relative overflow-hidden">
+          <Image src="/marca/mancha-baixo.jpg" alt="" fill priority sizes="100vw" className="mancha-deriva object-cover" />
+
+          <div className="relative hidden h-svh min-h-[720px] md:block">
+            <p className="rotulo absolute z-30" style={{ left: 110, top: '39%', fontSize: 16 }}>
+              {destaque.label}
+            </p>
+            <div
+              className="titulo absolute z-10 whitespace-nowrap text-marca"
+              style={{ left: 96, top: '43%', fontSize: 'min(44svh, 26vw)', lineHeight: 1 }}
+            >
+              {destaque.value}
             </div>
-            <div className="flex flex-col justify-end">
-              <p className="text-white/50 text-xs tracking-widest uppercase mb-2">
-                {s.cover.pronouns}
+            <LinhaCorpo tracos={[[{ x: 52.8, y: -1 }, { x: 52.8, y: 13.3 }]]} cabeca={{ x: 52.8, y: 19.1 }} rotulo={rotulo} />
+            <div className="absolute z-30 w-[450px]" style={{ left: '61.1%', top: '16.7%' }}>
+              {sobreMim}
+            </div>
+          </div>
+
+          <div className="relative px-5 pb-16 pt-32 md:hidden">
+            <div className="relative h-[230px]">
+              <LinhaCorpo tracos={[[{ x: 106, y: 44 }, { x: 92, y: 40 }]]} cabeca={{ x: 84, y: 38 }} rotulo={rotulo} />
+              <p className="rotulo absolute left-0 top-6">{destaque.label}</p>
+              <div className="titulo absolute left-0 top-12 text-marca" style={{ fontSize: 150, lineHeight: 1 }}>
+                {destaque.value}
+              </div>
+            </div>
+            <div className="relative z-30 mt-6">{sobreMim}</div>
+          </div>
+        </section>
+
+        {/* BIO (continuacao) + RETRATO exatamente na metade */}
+        <section className="grid md:min-h-svh md:grid-cols-2">
+          <div className="px-5 py-16 md:px-[110px] md:py-28">
+            <p className="rotulo whitespace-pre-line text-cinza-claro">{s.cover.subtitle}</p>
+            {outrosParagrafos.map((p, i) => (
+              <p key={i} className="corrido mt-8 max-w-[62ch]">
+                {p}
               </p>
-              <h1
-                className="font-barlow-condensed font-black uppercase text-white leading-none mb-3"
-                style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)' }}
-              >
-                {s.cover.name}
-              </h1>
-              <p className="text-[#FF006E] text-sm tracking-widest uppercase mb-6 whitespace-pre-line">
-                {s.cover.subtitle}
-              </p>
-              <div className="flex flex-col gap-2 text-sm text-white/70 mb-6">
-                <a
-                  href={s.cover.contact.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors"
-                >
+            ))}
+            <div className="mt-12 grid grid-cols-3 gap-6">
+              {outrosNumeros.map((n, i) => (
+                <div key={i} className="fio pt-4">
+                  <div className="titulo text-[40px] text-marca" style={{ letterSpacing: '0.1em' }}>
+                    {n.value}
+                  </div>
+                  <div className="rotulo mt-2 text-cinza-claro" style={{ fontSize: 12 }}>
+                    {n.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <ul className="mt-12">
+              <li className="fio corrido py-3">
+                <a href={s.cover.contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-marca">
                   {s.cover.contact.instagram}
                 </a>
-                <a
-                  href={`mailto:${s.cover.contact.email}`}
-                  className="hover:text-white transition-colors"
-                >
+              </li>
+              <li className="fio corrido py-3">
+                <a href={`mailto:${s.cover.contact.email}`} className="hover:text-marca">
                   {s.cover.contact.email}
                 </a>
-                <span>{s.cover.contact.phone}</span>
-              </div>
-              {s.cover.awards && s.cover.awards.length > 0 && (
-                <ul className="space-y-2">
-                  {s.cover.awards.map((award, i) => (
-                    <li key={i} className="text-white/60 text-xs flex items-start gap-2">
-                      <span className="text-[#FF006E] mt-0.5">★</span>
-                      <span>{award}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          {/* ABOUT */}
-          <section className="mb-12">
-            <SectionTitle>{s.about.title}</SectionTitle>
-            <p className="text-white/80 leading-relaxed mb-8 max-w-3xl text-sm whitespace-pre-line">
-              {s.about.bio}
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {s.about.stats.map((stat, i) => (
-                <div key={i} className="border border-white/10 p-4">
-                  <div className="font-barlow-condensed font-black text-[#FF006E] text-4xl">
-                    {stat.value}
-                  </div>
-                  <div className="text-white/60 text-xs mt-1 leading-tight">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* CHOREOGRAPHY */}
-          <section className="mb-12">
-            <SectionTitle>{s.choreography.title}</SectionTitle>
-            <div className="space-y-6">
-              {s.choreography.works.map((work, i) => (
-                <div key={i} className="border-l-2 border-[#FF006E] pl-4">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="font-barlow-condensed font-black text-white uppercase tracking-wider text-lg">
-                      {work.title}
-                    </h3>
-                    <span className="text-white/40 text-xs flex-shrink-0">{work.year}</span>
-                  </div>
-                  <p className="text-[#FF006E] text-xs tracking-wider uppercase mb-1">{work.role}</p>
-                  {work.description && (
-                    <p className="text-white/60 text-sm mt-1">{work.description}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* TEACHING */}
-          <section className="mb-12">
-            <SectionTitle>{s.teaching.title}</SectionTitle>
-            {s.teaching.description && (
-              <p className="text-white/70 text-sm mb-6 max-w-3xl">{s.teaching.description}</p>
-            )}
-            {s.teaching.workshopsHeading && (
-              <h3 className="text-[#FF006E] text-xs tracking-widest uppercase mb-3">
-                {s.teaching.workshopsHeading}
-              </h3>
-            )}
-            <ul className="space-y-2 mb-6">
-              {s.teaching.items.map((item, i) => (
-                <li key={i} className="text-white/70 text-sm flex items-start gap-2">
-                  <span className="text-[#FF006E] mt-1">—</span>
-                  <span>{item}</span>
-                </li>
-              ))}
+              </li>
+              <li className="fio corrido border-b border-b-cinza-claro/30 py-3">{s.cover.contact.phone}</li>
             </ul>
+          </div>
+          <div className="relative min-h-[70svh] md:min-h-0">
+            <Image src="/tratadas/retrato-pb.jpg" alt={s.cover.name} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover object-[50%_30%]" />
+          </div>
+        </section>
+
+        {/* DEMAIS SECOES: grade fixa, titulo na coluna da esquerda, conteudo na da direita */}
+        <div className="space-y-24 px-5 pb-40 pt-24 md:px-[110px]">
+          <Secao titulo={s.choreography.title}>
+            {s.choreography.works.map((w, i) => (
+              <div key={i} className="fio grid gap-2 py-5 md:grid-cols-[48px_1fr_150px]">
+                <span className="rotulo text-cinza-claro">{w.number ?? String(i + 1).padStart(2, '0')}</span>
+                <div className="min-w-0">
+                  <h3 className="titulo text-[22px]">{w.title}</h3>
+                  <p className="rotulo mt-2 text-marca">{w.role}</p>
+                  {w.description && <p className="corrido mt-3 max-w-[62ch] text-cinza-claro">{w.description}</p>}
+                </div>
+                <span className="rotulo md:text-right">{w.year}</span>
+              </div>
+            ))}
+            <Fim />
+          </Secao>
+
+          <Secao titulo={s.teaching.title}>
+            {s.teaching.description && <p className="corrido mb-8 max-w-[62ch]">{s.teaching.description}</p>}
+            {s.teaching.workshopsHeading && <Subtitulo>{s.teaching.workshopsHeading}</Subtitulo>}
+            <Lista itens={s.teaching.items} />
             {s.teaching.jury && s.teaching.jury.length > 0 && (
-              <>
-                {s.teaching.juryHeading && (
-                  <h3 className="text-[#FF006E] text-xs tracking-widest uppercase mb-3">
-                    {s.teaching.juryHeading}
-                  </h3>
-                )}
-                <ul className="space-y-2">
-                  {s.teaching.jury.map((item, i) => (
-                    <li key={i} className="text-white/70 text-sm flex items-start gap-2">
-                      <span className="text-[#FF006E] mt-1">—</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <div className="mt-10">
+                {s.teaching.juryHeading && <Subtitulo>{s.teaching.juryHeading}</Subtitulo>}
+                <Lista itens={s.teaching.jury} />
+              </div>
             )}
-          </section>
+          </Secao>
 
-          {/* PERFORMANCE */}
-          <section className="mb-12">
-            <SectionTitle>{s.performance.title}</SectionTitle>
-            {s.performance.subheading && (
-              <p className="text-white/50 text-xs tracking-widest uppercase mb-4">
-                {s.performance.subheading}
-              </p>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {s.performance.works.map((work, i) => (
-                <div key={i} className="flex flex-col gap-0.5">
-                  <span className="font-barlow-condensed font-black text-white uppercase text-sm tracking-wide">
-                    {work.title}
-                  </span>
-                  {(work.credit || work.director) && (
-                    <span className="text-white/40 text-xs">
-                      {work.credit || work.director}
-                    </span>
-                  )}
+          <Secao titulo={s.performance.title}>
+            {s.performance.subheading && <Subtitulo>{s.performance.subheading}</Subtitulo>}
+            <div className="grid md:grid-cols-2 md:gap-x-12">
+              {s.performance.works.map((w, i) => (
+                <div key={i} className="fio corrido py-3">
+                  <span className="nome">{w.title}</span>
+                  {(w.credit || w.director) && <span className="block text-cinza-claro">{w.credit || w.director}</span>}
                 </div>
               ))}
             </div>
-          </section>
+          </Secao>
 
-          {/* TRAINING */}
-          <section className="mb-12">
-            <SectionTitle>{s.training.title}</SectionTitle>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {s.training.columns.map((col, i) => (
+          <Secao titulo={s.training.title}>
+            <div className="grid gap-12 md:grid-cols-2">
+              {s.training.columns.map((c, i) => (
                 <div key={i}>
-                  <h3 className="text-[#FF006E] text-xs tracking-widest uppercase mb-3">
-                    {col.heading}
-                  </h3>
-                  <ul className="space-y-1">
-                    {col.items.map((item, j) => (
-                      <li key={j} className="text-white/70 text-sm">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  <Subtitulo>{c.heading}</Subtitulo>
+                  <Lista itens={c.items} />
                 </div>
               ))}
             </div>
-          </section>
+          </Secao>
 
-          {/* WORKSHOPS */}
-          <section className="mb-12">
-            <SectionTitle>{s.workshops.title}</SectionTitle>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {s.workshops.groups.map((group, i) => (
+          <Secao titulo={s.workshops.title}>
+            <div className="grid gap-12 md:grid-cols-2">
+              {s.workshops.groups.map((g, i) => (
                 <div key={i}>
-                  <h3 className="text-[#FF006E] text-xs tracking-widest uppercase mb-3">
-                    {group.heading}
-                  </h3>
-                  <ul className="space-y-1">
-                    {group.items.map((item, j) => (
-                      <li key={j} className="text-white/70 text-sm">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+                  <Subtitulo>{g.heading}</Subtitulo>
+                  <Lista itens={g.items} />
                 </div>
               ))}
             </div>
-          </section>
+          </Secao>
 
-          {/* FESTIVALS */}
-          <section className="mb-12">
-            <SectionTitle>{s.festivals.title}</SectionTitle>
-            {s.festivals.subheading && (
-              <p className="text-white/50 text-xs tracking-widest uppercase mb-4">
-                {s.festivals.subheading}
-              </p>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {s.festivals.items.map((fest, i) => (
-                <div key={i} className="flex flex-col gap-0.5">
-                  <span className="font-barlow-condensed font-black text-white uppercase text-sm tracking-wide">
-                    {fest.name}
-                  </span>
-                  <span className="text-white/40 text-xs">{fest.location}</span>
+          <Secao titulo={s.festivals.title}>
+            {s.festivals.subheading && <Subtitulo>{s.festivals.subheading}</Subtitulo>}
+            <div className="grid md:grid-cols-2 md:gap-x-12">
+              {s.festivals.items.map((f, i) => (
+                <div key={i} className="fio corrido py-3">
+                  <span className="nome">{f.name}</span>
+                  <span className="block text-cinza-claro">{f.location}</span>
                 </div>
               ))}
             </div>
-          </section>
+          </Secao>
 
-          {/* SHOWREEL */}
-          <section className="mb-12">
-            <SectionTitle>{s.showreel.title}</SectionTitle>
-            <div className="flex flex-wrap gap-4">
-              {s.showreel.links.map((link, i) => (
-                <a
-                  key={i}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex flex-col items-start border border-[#FF006E] text-[#FF006E] px-6 py-3 text-sm tracking-widest uppercase hover:bg-[#FF006E] hover:text-white transition-colors duration-200 group"
-                >
-                  <span className="flex items-center gap-2">
-                    {link.label} <span className="group-hover:translate-x-0.5 transition-transform">↗</span>
-                  </span>
-                  {link.sublabel && (
-                    <span className="text-xs tracking-normal normal-case opacity-60 mt-0.5">
-                      {link.sublabel}
-                    </span>
-                  )}
-                </a>
-              ))}
-            </div>
-          </section>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          <Secao titulo={s.showreel.title}>
+            {s.showreel.links.map((link, i) => (
+              <a
+                key={i}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fio group flex items-baseline justify-between gap-6 py-4"
+              >
+                <span>
+                  <span className="titulo text-[20px] transition-colors group-hover:text-marca">{link.label}</span>
+                  {link.sublabel && <span className="corrido mt-1 block text-cinza-claro">{link.sublabel}</span>}
+                </span>
+                <span className="rotulo text-marca">↗</span>
+              </a>
+            ))}
+            <Fim />
+          </Secao>
+        </div>
+      </motion.div>
+    </AnimatePresence>
   )
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <h2 className="font-barlow-condensed font-black text-[#FF006E] uppercase tracking-widest text-2xl mb-6 pb-2 border-b border-white/10">
-      {children}
-    </h2>
+    <section className="grid gap-8 md:grid-cols-[300px_1fr] md:gap-16">
+      <h2 className="titulo text-[24px] leading-[1.2] md:text-[28px]">{titulo}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
   )
+}
+
+function Subtitulo({ children }: { children: React.ReactNode }) {
+  return <h3 className="rotulo mb-3 text-marca">{children}</h3>
+}
+
+function Lista({ itens }: { itens: string[] }) {
+  return (
+    <ul>
+      {itens.map((item, i) => (
+        <li key={i} className="fio corrido py-3">
+          {item}
+        </li>
+      ))}
+      <Fim />
+    </ul>
+  )
+}
+
+function Fim() {
+  return <div className="fio" aria-hidden="true" />
 }
