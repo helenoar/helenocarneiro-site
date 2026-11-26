@@ -23,18 +23,26 @@ export default function Header() {
     { label: navData.videos[l], href: '/videos' },
   ]
 
-  const menu = (
+  // Na pagina de videos o menu de baixo fica sobre o bloco limao: texto em grafite, sem faixa escura.
+  const sobreBloco = pathname.startsWith('/videos')
+
+  const menu = (grafite: boolean) => (
     <ul className="flex gap-5 md:gap-8">
       {items.map((item) => {
         const ativo = pathname.startsWith(item.href)
+        const cor = grafite
+          ? ativo
+            ? 'text-grafite underline decoration-2 underline-offset-[6px]'
+            : 'text-grafite/70 hover:text-grafite'
+          : ativo
+            ? 'text-marca'
+            : 'text-cinza-claro hover:text-offwhite'
         return (
           <li key={item.href}>
             <Link
               href={item.href}
               aria-current={ativo ? 'page' : undefined}
-              className={`rotulo transition-colors duration-200 ${
-                ativo ? 'text-marca' : 'text-cinza-claro hover:text-offwhite'
-              }`}
+              className={`rotulo transition-colors duration-200 ${cor}`}
             >
               {item.label}
             </Link>
@@ -53,16 +61,18 @@ export default function Header() {
         <div className="pointer-events-auto flex flex-col items-end gap-3">
           <LanguageSwitcher />
           <nav aria-label="Menu" className="md:hidden">
-            {menu}
+            {menu(false)}
           </nav>
         </div>
       </header>
 
       <nav
         aria-label="Menu"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-50 hidden bg-gradient-to-t from-grafite via-grafite/70 to-transparent px-[110px] pb-8 pt-16 md:block"
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 hidden px-[110px] pb-8 pt-16 md:block ${
+          sobreBloco ? '' : 'bg-gradient-to-t from-grafite via-grafite/70 to-transparent'
+        }`}
       >
-        <div className="pointer-events-auto inline-block">{menu}</div>
+        <div className="pointer-events-auto inline-block">{menu(sobreBloco)}</div>
       </nav>
     </>
   )
