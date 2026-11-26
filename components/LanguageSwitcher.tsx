@@ -7,7 +7,7 @@ const ariaLabels = {
   PT: 'Mudar para Português',
   EN: 'Switch to English',
   ES: 'Cambiar a Español',
-  FR: 'Passer au Français'
+  FR: 'Passer au Français',
 } as const
 
 export default function LanguageSwitcher() {
@@ -24,10 +24,8 @@ export default function LanguageSwitcher() {
             onClick={() => setLang(code)}
             aria-label={ariaLabels[l]}
             aria-pressed={isActive}
-            className={`text-xs tracking-[0.2em] font-barlow transition-colors duration-200 ${
-              isActive
-                ? 'text-[#FF006E] font-bold'
-                : 'text-white/50 hover:text-white'
+            className={`rotulo transition-colors duration-200 ${
+              isActive ? 'text-offwhite underline decoration-marca decoration-2 underline-offset-[6px]' : 'text-cinza-claro hover:text-offwhite'
             }`}
           >
             {l}

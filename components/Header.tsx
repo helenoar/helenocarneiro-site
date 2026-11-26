@@ -1,90 +1,69 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { useLanguageStore } from '@/lib/language-store'
 import navData from '@/data/nav.json'
 
+type Lang = 'pt' | 'en' | 'es' | 'fr'
+
+// Informacao nos cantos (diretriz 13): HAr no alto a esquerda, idiomas no alto a direita,
+// menu em rotulos embaixo a esquerda. No celular fica tudo no alto, para nada cair
+// por cima do corpo na abertura (texto nunca sobre o corpo, diretriz 8).
 export default function Header() {
   const pathname = usePathname()
-  const [menuOpen, setMenuOpen] = useState(false)
   const { lang } = useLanguageStore()
+  const l = lang as Lang
 
-  const navItems = [
-    { label: navData.cv[lang as keyof typeof navData.cv].toUpperCase(), href: '/cv' },
-    { label: navData.portfolio[lang as keyof typeof navData.portfolio].toUpperCase(), href: '/portfolio' },
-    { label: navData.videos[lang as keyof typeof navData.videos].toUpperCase(), href: '/videos' },
+  const items = [
+    { label: navData.cv[l], href: '/cv' },
+    { label: navData.portfolio[l], href: '/portfolio' },
+    { label: navData.videos[l], href: '/videos' },
   ]
 
+  const menu = (
+    <ul className="flex gap-5 md:gap-8">
+      {items.map((item) => {
+        const ativo = pathname.startsWith(item.href)
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={ativo ? 'page' : undefined}
+              className={`rotulo transition-colors duration-200 ${
+                ativo ? 'text-marca' : 'text-cinza-claro hover:text-offwhite'
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#1C1C1C]/90 backdrop-blur-sm">
-      <div className="flex items-center justify-between px-6 md:px-8 py-5">
-        <Link
-          href="/"
-          className="font-black text-xl tracking-widest uppercase text-white hover:text-[#FF006E] transition-colors duration-200"
-          style={{ fontFamily: 'var(--font-barlow-condensed-var)' }}
-        >
-          Heleno Carneiro
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex items-start justify-between bg-gradient-to-b from-grafite/90 to-transparent px-5 pb-8 pt-5 md:bg-none md:px-[110px] md:pb-0 md:pt-10">
+        <Link href="/" aria-label="Início" className="pointer-events-auto">
+          <Image src="/marca/har-escuro.svg" alt="HAr" width={70} height={70} priority className="h-auto w-12 md:w-[70px]" />
         </Link>
+        <div className="pointer-events-auto flex flex-col items-end gap-3">
+          <LanguageSwitcher />
+          <nav aria-label="Menu" className="md:hidden">
+            {menu}
+          </nav>
+        </div>
+      </header>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navItems.map((item) => {
-            const isActive = pathname.startsWith(item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`text-xs tracking-[0.2em] uppercase transition-colors duration-200 ${
-                  isActive ? 'text-[#FF006E]' : 'text-white/70 hover:text-white'
-                }`}
-                style={{ fontFamily: 'var(--font-barlow-var)' }}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-          <div className="flex items-center ml-8 pl-8 border-l border-white/20">
-            <LanguageSwitcher />
-          </div>
-        </nav>
-
-        {/* Mobile hamburger */}
-        <button
-          className="md:hidden text-white p-1"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Menu"
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
-      </div>
-
-      {/* Mobile dropdown */}
-      {menuOpen && (
-        <nav className="md:hidden flex flex-col border-t border-white/10">
-          {navItems.map((item) => {
-            const isActive = pathname.startsWith(item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={`px-6 py-4 text-sm tracking-[0.2em] uppercase transition-colors duration-200 ${
-                  isActive ? 'text-[#FF006E]' : 'text-white/70 hover:text-white'
-                }`}
-                style={{ fontFamily: 'var(--font-barlow-var)' }}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-          <div className="px-6 py-4 border-t border-white/10">
-            <LanguageSwitcher />
-          </div>
-        </nav>
-      )}
-    </header>
+      <nav
+        aria-label="Menu"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-50 hidden bg-gradient-to-t from-grafite via-grafite/70 to-transparent px-[110px] pb-8 pt-16 md:block"
+      >
+        <div className="pointer-events-auto inline-block">{menu}</div>
+      </nav>
+    </>
   )
 }
