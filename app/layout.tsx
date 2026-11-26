@@ -1,24 +1,20 @@
 import type { Metadata } from 'next'
-import { Barlow, Barlow_Condensed } from 'next/font/google'
+import { Archivo } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/Header'
 import PageTransition from '@/components/PageTransition'
 
-const barlow = Barlow({
+// Archivo com o eixo de largura: titulos e rotulos usam 62% (font-stretch), texto corrido 100%.
+const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
-  variable: '--font-barlow-var',
-})
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['700', '900'],
-  variable: '--font-barlow-condensed-var',
+  axes: ['wdth'],
+  variable: '--font-archivo-var',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
   title: 'Heleno Carneiro',
-  description: 'Dancer, Choreographer, Teacher',
+  description: 'Bailarino · Ator · Pesquisador do movimento · Coreógrafo',
 }
 
 export default function RootLayout({
@@ -28,7 +24,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt">
-      <body className={`${barlow.variable} ${barlowCondensed.variable} bg-bg text-white font-barlow`}>
+      <body className={`${archivo.variable} bg-grafite text-offwhite`}>
         <Header />
         <main>
           <PageTransition>{children}</PageTransition>

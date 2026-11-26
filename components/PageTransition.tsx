@@ -2,10 +2,11 @@
 import { motion, AnimatePresence, type Variants } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 
+// So opacidade: nada de deslizar nem subir entre telas (diretriz 9.3 aplicada a web).
 const pageVariants: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' as const } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.3, ease: 'easeOut' as const } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
 }
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
@@ -13,13 +14,7 @@ export default function PageTransition({ children }: { children: React.ReactNode
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        variants={pageVariants}
-        initial="hidden"
-        animate="visible"
-        exit="exit"
-      >
+      <motion.div key={pathname} variants={pageVariants} initial="hidden" animate="visible" exit="exit">
         {children}
       </motion.div>
     </AnimatePresence>
